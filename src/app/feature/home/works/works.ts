@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import * as AOS from 'aos';
 @Component({
   selector: 'app-works',
@@ -7,12 +8,15 @@ import * as AOS from 'aos';
   styleUrl: './works.css',
 })
 export class Works {
+  constructor(@Inject(PLATFORM_ID) private platformId: Object) { }
 
-ngOnInit() {
-    AOS.init({
-      duration: 1000,
-      once: false,
-    });
+  ngOnInit() {
+    if (isPlatformBrowser(this.platformId)) {
+      AOS.init({
+        duration: 1000,
+        once: false,
+      });
+    }
   }
 
 }

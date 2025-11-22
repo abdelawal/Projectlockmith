@@ -1,87 +1,110 @@
 
 import { Component, HostListener, Inject, inject, PLATFORM_ID, signal, WritableSignal } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators,  } from "@angular/forms";
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, } from "@angular/forms";
 import { CookieService } from 'ngx-cookie-service';
 import { Auth } from '../../../core/service/auth/auth';
-import { NgClass, NgFor, NgIf, NgStyle } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import * as AOS from 'aos';
 import { FlowbiteService } from '../../../core/service/service/flowbite-service';
 import { initFlowbite } from 'flowbite';
 import { TreeModule } from 'primeng/tree';
-import { TreeNode } from 'primeng/api';
 import { HttpClient } from '@angular/common/http';
+import emailjs, { EmailJSResponseStatus } from '@emailjs/browser';
 
 @Component({
   selector: 'app-footform',
-    imports: [  ReactiveFormsModule   ,TreeModule ,NgIf,NgClass,NgStyle ,NgFor],
-    templateUrl: './footform.html',
+  imports: [ReactiveFormsModule, TreeModule, CommonModule],
+  templateUrl: './footform.html',
   styleUrl: './footform.css',
 })
 export class Footform {
 
-  private httpClient=inject(HttpClient)
+  private httpClient = inject(HttpClient)
 
-constructor(
-  private flowbiteService: FlowbiteService,
-  @Inject(PLATFORM_ID) private platformId: Object
-) {
-  this.subDropdownOpen.set(new Array(this.services.length).fill(false));
-}
+  constructor(
+    private flowbiteService: FlowbiteService,
+    @Inject(PLATFORM_ID) private platformId: Object,
+  ) {
+    this.subDropdownOpen.set(new Array(this.services.length).fill(false));
+  }
 
 
- private readonly fb= inject(FormBuilder);
-private readonly auth=inject(Auth)
+  private readonly fb = inject(FormBuilder);
+  private readonly auth = inject(Auth)
   flag: WritableSignal<boolean> = signal(false);
 
- private readonly cookieService =inject(CookieService)
+  private readonly cookieService = inject(CookieService)
 
-forminit!: FormGroup;
+  forminit!: FormGroup;
 
-ngOnInit(): void {
-  
-      this.flowbiteService.loadFlowbite((flowbite) => {
-        initFlowbite();
+  ngOnInit(): void {
+
+    this.flowbiteService.loadFlowbite((flowbite) => {
+      initFlowbite();
+    });
+
+    this.enterForm();
+
+    if (isPlatformBrowser(this.platformId)) {
+      AOS.init({
+        duration: 1000,
+        once: false,
       });
-
-  this.enterForm();
-  
-   AOS.init({
-    //  disable: window.innerWidth < 768,
-      duration: 1000,
-      once: false,
-    });
-}
-
-enterForm(): void {
-  this.forminit = this.fb.group({
-    name: [null, [Validators.required, Validators.minLength(3), Validators.maxLength(20)]],
-    address: [null, [Validators.required]],
-    service: [null, [Validators.required]],
-    message: [null, [Validators.required]],
-    phone: [null, [Validators.required, Validators.pattern(/^\+1[2-9]\d{2}[2-9]\d{6}$/)]],
-  });
-}
-
-
-
-
-onSubmit() {
-  if (this.forminit.valid) {
-    this.auth.dataForm(this.forminit.value).subscribe({
-      next: res => console.log('done', res),
-      error: err => console.error('   nodone', err)
-    });
-    this.forminit.reset();
-    this.selectedService.set('');
-  } else {
-    this.forminit.markAllAsTouched();
+    }
   }
-}
+
+  enterForm(): void {
+    this.forminit = this.fb.group({
+      name: [null, [Validators.required, Validators.minLength(3), Validators.maxLength(20)]],
+      address: [null, [Validators.required]],
+      service: [null, [Validators.required]],
+      message: [null, [Validators.required]],
+      phone: [null, [Validators.required, Validators.minLength(11), Validators.maxLength(11)]],
+    });
+  }
+
+  getValue(control: string) {
+    return this.forminit.get(control)?.value;
+  }
 
 
 
 
- selectedService = signal<string>('');
+  onSubmit(e: Event) {
+    e.preventDefault();
+    const templateParams = {
+      name: this.getValue('name'),
+      service: this.getValue('service'),
+      address: this.getValue('address'),
+      phone: this.getValue('phone'),
+      message: this.getValue('message'),
+    };
+
+    console.log(templateParams);
+
+    if (this.forminit.valid) {
+      emailjs.send(
+        'service_nrg1sfr',      // Replace with your Service ID
+        'template_37el0ov',     // Replace with your Template ID
+        templateParams,
+        'eoXEh-tCUHuAfQxZV',  // Replace with your Public Key
+
+      ).then(
+        (response) => {
+          console.log('SUCCESS!', response.status, response.text);
+          alert('Email sent successfully!');
+        },
+        (error) => {
+          console.log('FAILED...', (error as EmailJSResponseStatus).text);
+          alert('Failed to send email. Please try again.');
+        }
+      );
+    }
+  }
+
+
+
+  selectedService = signal<string>('');
   mainDropdownOpen = signal<boolean>(false);
   subDropdownOpen = signal<boolean[]>([]);
 
@@ -117,18 +140,16 @@ onSubmit() {
 
 
   selectService(serviceName: string) {
-  this.selectedService.set(serviceName);
-  this.mainDropdownOpen.set(false);
-  this.subDropdownOpen.set(new Array(this.services.length).fill(false));
- this.forminit.get('service')?.setValue(serviceName);
-  const controlservice = this.forminit.get('service');
-  if (controlservice) {
-    controlservice.markAsTouched()
-    controlservice.setErrors(null);
+    this.selectedService.set(serviceName);
+    this.mainDropdownOpen.set(false);
+    this.subDropdownOpen.set(new Array(this.services.length).fill(false));
+    this.forminit.get('service')?.setValue(serviceName);
+    const controlservice = this.forminit.get('service');
+    if (controlservice) {
+      controlservice.markAsTouched()
+      controlservice.setErrors(null);
+    }
   }
-}
-
-
 }
 
 

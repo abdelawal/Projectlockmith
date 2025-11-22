@@ -1,22 +1,25 @@
-import { NgClass } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
-import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms'
+import { NgClass, isPlatformBrowser } from '@angular/common';
+import { Component, inject, OnInit, signal, Inject, PLATFORM_ID } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
 import * as AOS from 'aos';
 
 
 @Component({
   selector: 'app-frequently',
-  imports: [  ReactiveFormsModule ,NgClass ],
+  imports: [ReactiveFormsModule, NgClass],
   templateUrl: './frequently.html',
   styleUrl: './frequently.css',
 })
-export class Frequently  {
+export class Frequently {
+  constructor(@Inject(PLATFORM_ID) private platformId: Object) { }
 
   ngOnInit() {
-    AOS.init({
-      duration: 1000,
-      once: false,
-    });
+    if (isPlatformBrowser(this.platformId)) {
+      AOS.init({
+        duration: 1000,
+        once: false,
+      });
+    }
   }
 
   q1 = signal(true);

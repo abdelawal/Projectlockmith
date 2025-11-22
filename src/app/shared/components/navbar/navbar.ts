@@ -1,20 +1,19 @@
 import { Component, HostListener, Inject, inject, PLATFORM_ID, signal, WritableSignal } from '@angular/core';
 import { FlowbiteService } from '../../../core/service/service/flowbite-service';
 import { initFlowbite } from 'flowbite';
-import { RouterLink, RouterLinkActive } from "@angular/router";
-import { isPlatformBrowser, NgClass, ViewportScroller } from '@angular/common';
+import { isPlatformBrowser, ViewportScroller } from '@angular/common';
 
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink, RouterLinkActive ,NgClass],
+  imports: [],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })
 export class Navbar {
-constructor(
+  constructor(
     private flowbiteService: FlowbiteService,
     @Inject(PLATFORM_ID) private platformId: Object
-  ) {}
+  ) { }
 
   isScrolled: WritableSignal<boolean> = signal(false);
   activeSection: WritableSignal<string> = signal('');
